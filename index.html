@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plxit0.1 - FF Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        roxoPrincipal: '#7B2FFE',
+                        roxoClaro: '#9D4EDD',
+                        rosa: '#FF24BD',
+                        ciano: '#22DDEE',
+                        fundoEscuro: '#0A0218',
+                        fundoMedio: '#120526',
+                        pretoPainel: '#000000',
+                        cinza: '#1E1E2F',
+                        azulBarra: '#0094FF',
+                        branco: '#FFFFFF',
+                        cinzaClaro: '#CCCCCC'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(180deg, #120526 0%, #0A0218 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Elementos do papel de parede */
+        .forma {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(14px);
+            opacity: 0.75;
+        }
+        .f1 { width: 220px; height: 260px; background: linear-gradient(135deg, #9D4EDD, #7B2FFE); top: -50px; right: -30px; }
+        .f2 { width: 180px; height: 220px; background: linear-gradient(135deg, #22DDEE, #7B2FFE); bottom: -40px; left: -40px; }
+        .f3 { width: 120px; height: 150px; background: #22DDEE; bottom: 30px; right: 20px; }
+        .f4 { width: 100px; height: 130px; background: #9D4EDD; top: 30%; left: -20px; }
+
+        .ponto {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.85;
+        }
+        .p1 { width: 22px; height: 22px; background: #9D4EDD; top: 100px; left: 120px; }
+        .p2 { width: 28px; height: 28px; background: #22DDEE; top: 180px; left: 200px; }
+        .p3 { width: 20px; height: 20px; background: #9D4EDD; bottom: 200px; right: 150px; }
+        .p4 { width: 24px; height: 24px; background: #22DDEE; bottom: 100px; right: 220px; }
+        .p5 { width: 16px; height: 16px; background: #7B2FFE; top: 25%; right: 30%; }
+
+        /* Tela Inicial */
+        #telaInicial {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #7B2FFE, #22DDEE);
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100"><path d="M30 20h25c15 0 25 10 25 25s-10 25-25 25H30v-50zm0 40h25c8 0 15-7 15-15s-7-15-15-15H30v30z"/></svg>') center / contain no-repeat;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100"><path d="M30 20h25c15 0 25 10 25 25s-10 25-25 25H30v-50zm0 40h25c8 0 15-7 15-15s-7-15-15-15H30v30z"/></svg>') center / contain no-repeat;
+            margin-bottom: 20px;
+            box-shadow: 0 0 25px rgba(123, 47, 254, 0.6);
+        }
+
+        .nome {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFFFFF;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+        }
+
+        .botaoAlternar {
+            display: flex;
+            width: 340px;
+            height: 65px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 35px;
+            padding: 5px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .opcao {
+            width: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 500;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .opcao.ativa {
+            background: linear-gradient(90deg, #7B2FFE, #9D4EDD);
+            color: #FFFFFF;
+            box-shadow: 0 0 18px rgba(123, 47, 254, 0.5);
+        }
+
+        .opcao.inativa {
+            color: #CCCCCC;
+        }
+
+        /* Botão Flutuante */
+        #botaoFlutuante {
+            position: fixed;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7B2FFE, #FF24BD);
+            border: none;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(123, 47, 254, 0.65);
+            cursor: grab;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #botaoFlutuante:active {
+            transform: translateY(-50%) scale(0.94);
+            cursor: grabbing;
+        }
+
+        /* Painel Principal */
+        #painel {
+            position: fixed;
+            top: 35px;
+            left: 85px;
+            width: 335px;
+            background: #000000;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 0 35px rgba(0,0,0,0.9);
+            border: 1px solid rgba(123, 47, 254, 0.3);
+            z-index: 9998;
+            display: none;
+            cursor: grab;
+        }
+
+        .cabecalhoPainel {
+            background: linear-gradient(90deg, #7B2FFE, #FF24BD);
+            padding: 12px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .abas {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: #000000;
+            justify-content: center;
+        }
+
+        .aba {
+            padding: 7px 18px;
+            border-radius: 7px;
+            background: #1E1E2F;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .aba.ativa {
+            background: #33334A;
+        }
+
+        .conteudo {
+            padding: 18px;
+            max-height: 72vh;
+            overflow-y: auto;
+        }
+
+        .linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            font-size: 17px;
+            color: white;
+        }
+
+        .check {
+            width: 27px;
+            height: 27px;
+            border-radius: 5px;
+            background: #1E1E2F;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .check.ativo {
+            background: #9D4EDD;
+            color: white;
+        }
+
+        .barra {
+            width: 100%;
+            height: 9px;
+            background: #1E1E2F;
+            border-radius: 999px;
+            appearance: none;
+            margin: 10px 0 18px;
+        }
+
+        .barra::-webkit-slider-thumb {
+            appearance: none;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #0094FF;
+            box-shadow: 0 0 12px #0094FF80;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Elementos decorativos -->
+    <div class="forma f1"></div>
+    <div class="forma f2"></div>
+    <div class="forma f3"></div>
+    <div class="forma f4"></div>
+    <div class="ponto p1"></div>
+    <div class="ponto p2"></div>
+    <div class="ponto p3"></div>
+    <div class="ponto p4"></div>
+    <div class="ponto p5"></div>
+
+    <!-- Tela Inicial -->
+    <div id="telaInicial">
+        <div class="logo"></div>
+        <h1 class="nome">Plxit0.1</h1>
+        <div class="botaoAlternar" onclick="alternarSistema()">
+            <div id="btnAtivar" class="opcao ativa">Ativar</div>
+            <div id="btnDesativar" class="opcao inativa">Desativar</div>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante -->
+    <button id="botaoFlutuante">
+        <i class="fa-solid fa-bolt"></i>
+    </button>
+
+    <!-- Painel de Controles -->
+    <div id="painel">
+        <div class="cabecalhoPainel">Plxit0.1 ⚡</div>
+
+        <div class="abas">
+            <div class="aba ativa" onclick="mudarAba('aim')">AIM</div>
+            <div class="aba" onclick="mudarAba('esp')">ESP</div>
+            <div class="aba" onclick="mudarAba('misc')">MISC</div>
+        </div>
+
+        <div class="conteudo">
+            <div id="abaAim">
+                <div class="linha"><span>Aimbot</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>No Recoil</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>Aim Lock</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>Aim FOV</span><span id="valorFov">85</span></div>
+                <input type="range" min="10" max="100" value="85" class="barra" oninput="document.getElementById('valorFov').textContent = this.value">
+            </div>
+
+            <div id="abaEsp" class="hidden">
+                <div class="linha"><span>ESP</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Linha</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Caixa</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Vida</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+            </div>
+
+            <div id="abaMisc" class="hidden">
+                <div class="linha"><span>Velocidade</span><span id="valorVel">90</span></div>
+                <input type="range" min="20" max="100" value="90" class="barra" oninput="document.getElementById('valorVel').textContent = this.value">
+                <div class="linha"><span>Pulo Alto</span><div class="check" onclick="marcar(this)"></div></div>
+                <div class="linha"><span>Modo Fantasma</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sistemaAtivo = false;
+        const telaInicial = document.getElementById('telaInicial');
+        const botaoFlutuante = document.getElementById('botaoFlutuante');
+        const painel = document.getElementById('painel');
+        const btnAtivar = document.getElementById('btnAtivar');
+        const btnDesativar = document.getElementById('btnDesativar');
+
+        // Alternar entre Ativar / Desativar
+        function alternarSistema() {
+            sistemaAtivo = !sistemaAtivo;
+            if (sistemaAtivo) {
+                btnAtivar.classList.add('ativa');
+                btnDesativar.classList.remove('ativa');
+                telaInicial.style.display = 'none';
+                botaoFlutuante.style.display = 'flex';
+                painel.style.display = 'block';
+            } else {
+                btnAtivar.classList.remove('ativa');
+                btnDesativar.classList.add('ativa');
+                telaInicial.style.display = 'flex';
+                botaoFlutuante.style.display = 'none';
+                painel.style.display = 'none';
+            }
+        }
+
+        // Abrir/fechar painel pelo botão flutuante
+        botaoFlutuante.addEventListener('click', () => {
+            painel.style.display = painel.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Mudar abas
+        function mudarAba(nome) {
+            document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+            event.target.classList.add('ativa');
+            document.querySelectorAll('.conteudo > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById('aba' + nome.charAt(0).toUpperCase() + nome.slice(1)).classList.remove('hidden');
+        }
+
+        // Marcar/desmarcar opções
+        function marcar(el) {
+            el.classList.toggle('ativo');
+            el.textContent = el.classList.contains('ativo') ? '✓' : '';
+        }
+
+        // Arrastar botão flutuante
+        let arrastarBotao = false, bx, by;
+        botaoFlutuante.addEventListener('mousedown', e => {
+            arrastarBotao = true;
+            bx = e.clientX - botaoFlutuante.offsetLeft;
+            by = e.clientY - botaoFlutuante.offsetTop;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!arrastarBotao) return;
+            botaoFlutuante.style.left = `${Math.max(0, Math.min(window.innerWidth - 54, e.clientX - bx))}px`;
+            botaoFlutuante.style.top = `${Math.max(0, Math.min(window.innerHeight - 54, e.clientY - by))}px`;
+        });
+        document.addEventListener('mouseup', () => arrastarBotao = false);
+
+        // Arrastar painel
+        let arrastarPainel = false, px, py;
+        painel.addEventListener('mousedown', e => {
+            if (e.target.closest('.aba') || e.target.closest('.check') || e.target.closest('input')) return;
+            arrastarPainel = true;
+            px = e.clientX - painel.offsetLeft;
+            py = e.clientY - painel.offsetTop;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!arrastarPainel) return;
+            painel.style.left = `${Math.max(0, Math.min(window.innerWidth - 335, e.clientX - px))}px`;
+            painel.style.top = `${Math.max(0, Math.min(window.innerHeight - 80, e.clientY - py))}px`;
+        });
+        document.addEventListener('mouseup', () => arrastarPainel = false);
+    </script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plxit0.1 - FF Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        roxoPrincipal: '#7B2FFE',
+                        roxoClaro: '#9D4EDD',
+                        rosa: '#FF24BD',
+                        ciano: '#22DDEE',
+                        fundoEscuro: '#0A0218',
+                        fundoMedio: '#120526',
+                        pretoPainel: '#000000',
+                        cinza: '#1E1E2F',
+                        azulBarra: '#0094FF',
+                        branco: '#FFFFFF',
+                        cinzaClaro: '#CCCCCC'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(180deg, #120526 0%, #0A0218 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Elementos do papel de parede */
+        .forma {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(14px);
+            opacity: 0.75;
+        }
+        .f1 { width: 220px; height: 260px; background: linear-gradient(135deg, #9D4EDD, #7B2FFE); top: -50px; right: -30px; }
+        .f2 { width: 180px; height: 220px; background: linear-gradient(135deg, #22DDEE, #7B2FFE); bottom: -40px; left: -40px; }
+        .f3 { width: 120px; height: 150px; background: #22DDEE; bottom: 30px; right: 20px; }
+        .f4 { width: 100px; height: 130px; background: #9D4EDD; top: 30%; left: -20px; }
+
+        .ponto {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.85;
+        }
+        .p1 { width: 22px; height: 22px; background: #9D4EDD; top: 100px; left: 120px; }
+        .p2 { width: 28px; height: 28px; background: #22DDEE; top: 180px; left: 200px; }
+        .p3 { width: 20px; height: 20px; background: #9D4EDD; bottom: 200px; right: 150px; }
+        .p4 { width: 24px; height: 24px; background: #22DDEE; bottom: 100px; right: 220px; }
+        .p5 { width: 16px; height: 16px; background: #7B2FFE; top: 25%; right: 30%; }
+
+        /* Tela Inicial */
+        #telaInicial {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #7B2FFE, #22DDEE);
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100"><path d="M30 20h25c15 0 25 10 25 25s-10 25-25 25H30v-50zm0 40h25c8 0 15-7 15-15s-7-15-15-15H30v30z"/></svg>') center / contain no-repeat;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100"><path d="M30 20h25c15 0 25 10 25 25s-10 25-25 25H30v-50zm0 40h25c8 0 15-7 15-15s-7-15-15-15H30v30z"/></svg>') center / contain no-repeat;
+            margin-bottom: 20px;
+            box-shadow: 0 0 25px rgba(123, 47, 254, 0.6);
+        }
+
+        .nome {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFFFFF;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+        }
+
+        .botaoAlternar {
+            display: flex;
+            width: 340px;
+            height: 65px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 35px;
+            padding: 5px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .opcao {
+            width: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 500;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .opcao.ativa {
+            background: linear-gradient(90deg, #7B2FFE, #9D4EDD);
+            color: #FFFFFF;
+            box-shadow: 0 0 18px rgba(123, 47, 254, 0.5);
+        }
+
+        .opcao.inativa {
+            color: #CCCCCC;
+        }
+
+        /* Botão Flutuante */
+        #botaoFlutuante {
+            position: fixed;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7B2FFE, #FF24BD);
+            border: none;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(123, 47, 254, 0.65);
+            cursor: grab;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #botaoFlutuante:active {
+            transform: translateY(-50%) scale(0.94);
+            cursor: grabbing;
+        }
+
+        /* Painel Principal */
+        #painel {
+            position: fixed;
+            top: 35px;
+            left: 85px;
+            width: 335px;
+            background: #000000;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 0 35px rgba(0,0,0,0.9);
+            border: 1px solid rgba(123, 47, 254, 0.3);
+            z-index: 9998;
+            display: none;
+            cursor: grab;
+        }
+
+        .cabecalhoPainel {
+            background: linear-gradient(90deg, #7B2FFE, #FF24BD);
+            padding: 12px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .abas {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: #000000;
+            justify-content: center;
+        }
+
+        .aba {
+            padding: 7px 18px;
+            border-radius: 7px;
+            background: #1E1E2F;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .aba.ativa {
+            background: #33334A;
+        }
+
+        .conteudo {
+            padding: 18px;
+            max-height: 72vh;
+            overflow-y: auto;
+        }
+
+        .linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            font-size: 17px;
+            color: white;
+        }
+
+        .check {
+            width: 27px;
+            height: 27px;
+            border-radius: 5px;
+            background: #1E1E2F;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .check.ativo {
+            background: #9D4EDD;
+            color: white;
+        }
+
+        .barra {
+            width: 100%;
+            height: 9px;
+            background: #1E1E2F;
+            border-radius: 999px;
+            appearance: none;
+            margin: 10px 0 18px;
+        }
+
+        .barra::-webkit-slider-thumb {
+            appearance: none;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #0094FF;
+            box-shadow: 0 0 12px #0094FF80;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Elementos decorativos -->
+    <div class="forma f1"></div>
+    <div class="forma f2"></div>
+    <div class="forma f3"></div>
+    <div class="forma f4"></div>
+    <div class="ponto p1"></div>
+    <div class="ponto p2"></div>
+    <div class="ponto p3"></div>
+    <div class="ponto p4"></div>
+    <div class="ponto p5"></div>
+
+    <!-- Tela Inicial -->
+    <div id="telaInicial">
+        <div class="logo"></div>
+        <h1 class="nome">Plxit0.1</h1>
+        <div class="botaoAlternar" onclick="alternarSistema()">
+            <div id="btnAtivar" class="opcao ativa">Ativar</div>
+            <div id="btnDesativar" class="opcao inativa">Desativar</div>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante -->
+    <button id="botaoFlutuante">
+        <i class="fa-solid fa-bolt"></i>
+    </button>
+
+    <!-- Painel de Controles -->
+    <div id="painel">
+        <div class="cabecalhoPainel">Plxit0.1 ⚡</div>
+
+        <div class="abas">
+            <div class="aba ativa" onclick="mudarAba('aim')">AIM</div>
+            <div class="aba" onclick="mudarAba('esp')">ESP</div>
+            <div class="aba" onclick="mudarAba('misc')">MISC</div>
+        </div>
+
+        <div class="conteudo">
+            <div id="abaAim">
+                <div class="linha"><span>Aimbot</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>No Recoil</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>Aim Lock</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>Aim FOV</span><span id="valorFov">85</span></div>
+                <input type="range" min="10" max="100" value="85" class="barra" oninput="document.getElementById('valorFov').textContent = this.value">
+            </div>
+
+            <div id="abaEsp" class="hidden">
+                <div class="linha"><span>ESP</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Linha</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Caixa</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Vida</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+            </div>
+
+            <div id="abaMisc" class="hidden">
+                <div class="linha"><span>Velocidade</span><span id="valorVel">90</span></div>
+                <input type="range" min="20" max="100" value="90" class="barra" oninput="document.getElementById('valorVel').textContent = this.value">
+                <div class="linha"><span>Pulo Alto</span><div class="check" onclick="marcar(this)"></div></div>
+                <div class="linha"><span>Modo Fantasma</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sistemaAtivo = false;
+        const telaInicial = document.getElementById('telaInicial');
+        const botaoFlutuante = document.getElementById('botaoFlutuante');
+        const painel = document.getElementById('painel');
+        const btnAtivar = document.getElementById('btnAtivar');
+        const btnDesativar = document.getElementById('btnDesativar');
+
+        // Alternar entre Ativar / Desativar
+        function alternarSistema() {
+            sistemaAtivo = !sistemaAtivo;
+            if (sistemaAtivo) {
+                btnAtivar.classList.add('ativa');
+                btnDesativar.classList.remove('ativa');
+                telaInicial.style.display = 'none';
+                botaoFlutuante.style.display = 'flex';
+                painel.style.display = 'block';
+            } else {
+                btnAtivar.classList.remove('ativa');
+                btnDesativar.classList.add('ativa');
+                telaInicial.style.display = 'flex';
+                botaoFlutuante.style.display = 'none';
+                painel.style.display = 'none';
+            }
+        }
+
+        // Abrir/fechar painel pelo botão flutuante
+        botaoFlutuante.addEventListener('click', () => {
+            painel.style.display = painel.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Mudar abas
+        function mudarAba(nome) {
+            document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+            event.target.classList.add('ativa');
+            document.querySelectorAll('.conteudo > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById('aba' + nome.charAt(0).toUpperCase() + nome.slice(1)).classList.remove('hidden');
+        }
+
+        // Marcar/desmarcar opções
+        function marcar(el) {
+            el.classList.toggle('ativo');
+            el.textContent = el.classList.contains('ativo') ? '✓' : '';
+        }
+
+        // Arrastar botão flutuante
+        let arrastarBotao = false, bx, by;
+        botaoFlutuante.addEventListener('mousedown', e => {
+            arrastarBotao = true;
+            bx = e.clientX - botaoFlutuante.offsetLeft;
+            by = e.clientY - botaoFlutuante.offsetTop;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!arrastarBotao) return;
+            botaoFlutuante.style.left = `${Math.max(0, Math.min(window.innerWidth - 54, e.clientX - bx))}px`;
+            botaoFlutuante.style.top = `${Math.max(0, Math.min(window.innerHeight - 54, e.clientY - by))}px`;
+        });
+        document.addEventListener('mouseup', () => arrastarBotao = false);
+
+        // Arrastar painel
+        let arrastarPainel = false, px, py;
+        painel.addEventListener('mousedown', e => {
+            if (e.target.closest('.aba') || e.target.closest('.check') || e.target.closest('input')) return;
+            arrastarPainel = true;
+            px = e.clientX - painel.offsetLeft;
+            py = e.clientY - painel.offsetTop;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!arrastarPainel) return;
+            painel.style.left = `${Math.max(0, Math.min(window.innerWidth - 335, e.clientX - px))}px`;
+            painel.style.top = `${Math.max(0, Math.min(window.innerHeight - 80, e.clientY - py))}px`;
+        });
+        document.addEventListener('mouseup', () => arrastarPainel = false);
+    </script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plxit0.1 - FF Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        roxoPrincipal: '#7B2FFE',
+                        roxoClaro: '#9D4EDD',
+                        rosa: '#FF24BD',
+                        ciano: '#22DDEE',
+                        fundoEscuro: '#0A0218',
+                        fundoMedio: '#120526',
+                        pretoPainel: '#000000',
+                        cinza: '#1E1E2F',
+                        azulBarra: '#0094FF',
+                        branco: '#FFFFFF',
+                        cinzaClaro: '#CCCCCC'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(180deg, #120526 0%, #0A0218 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Elementos do papel de parede */
+        .forma {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(14px);
+            opacity: 0.75;
+        }
+        .f1 { width: 220px; height: 260px; background: linear-gradient(135deg, #9D4EDD, #7B2FFE); top: -50px; right: -30px; }
+        .f2 { width: 180px; height: 220px; background: linear-gradient(135deg, #22DDEE, #7B2FFE); bottom: -40px; left: -40px; }
+        .f3 { width: 120px; height: 150px; background: #22DDEE; bottom: 30px; right: 20px; }
+        .f4 { width: 100px; height: 130px; background: #9D4EDD; top: 30%; left: -20px; }
+
+        .ponto {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.85;
+        }
+        .p1 { width: 22px; height: 22px; background: #9D4EDD; top: 100px; left: 120px; }
+        .p2 { width: 28px; height: 28px; background: #22DDEE; top: 180px; left: 200px; }
+        .p3 { width: 20px; height: 20px; background: #9D4EDD; bottom: 200px; right: 150px; }
+        .p4 { width: 24px; height: 24px; background: #22DDEE; bottom: 100px; right: 220px; }
+        .p5 { width: 16px; height: 16px; background: #7B2FFE; top: 25%; right: 30%; }
+
+        /* Tela Inicial */
+        #telaInicial {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #7B2FFE, #22DDEE);
+            mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100"><path d="M30 20h25c15 0 25 10 25 25s-10 25-25 25H30v-50zm0 40h25c8 0 15-7 15-15s-7-15-15-15H30v30z"/></svg>') center / contain no-repeat;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100"><path d="M30 20h25c15 0 25 10 25 25s-10 25-25 25H30v-50zm0 40h25c8 0 15-7 15-15s-7-15-15-15H30v30z"/></svg>') center / contain no-repeat;
+            margin-bottom: 20px;
+            box-shadow: 0 0 25px rgba(123, 47, 254, 0.6);
+        }
+
+        .nome {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFFFFF;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+        }
+
+        .botaoAlternar {
+            display: flex;
+            width: 340px;
+            height: 65px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 35px;
+            padding: 5px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .opcao {
+            width: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 500;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .opcao.ativa {
+            background: linear-gradient(90deg, #7B2FFE, #9D4EDD);
+            color: #FFFFFF;
+            box-shadow: 0 0 18px rgba(123, 47, 254, 0.5);
+        }
+
+        .opcao.inativa {
+            color: #CCCCCC;
+        }
+
+        /* Botão Flutuante */
+        #botaoFlutuante {
+            position: fixed;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7B2FFE, #FF24BD);
+            border: none;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(123, 47, 254, 0.65);
+            cursor: grab;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #botaoFlutuante:active {
+            transform: translateY(-50%) scale(0.94);
+            cursor: grabbing;
+        }
+
+        /* Painel Principal */
+        #painel {
+            position: fixed;
+            top: 35px;
+            left: 85px;
+            width: 335px;
+            background: #000000;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 0 35px rgba(0,0,0,0.9);
+            border: 1px solid rgba(123, 47, 254, 0.3);
+            z-index: 9998;
+            display: none;
+            cursor: grab;
+        }
+
+        .cabecalhoPainel {
+            background: linear-gradient(90deg, #7B2FFE, #FF24BD);
+            padding: 12px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .abas {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background: #000000;
+            justify-content: center;
+        }
+
+        .aba {
+            padding: 7px 18px;
+            border-radius: 7px;
+            background: #1E1E2F;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .aba.ativa {
+            background: #33334A;
+        }
+
+        .conteudo {
+            padding: 18px;
+            max-height: 72vh;
+            overflow-y: auto;
+        }
+
+        .linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            font-size: 17px;
+            color: white;
+        }
+
+        .check {
+            width: 27px;
+            height: 27px;
+            border-radius: 5px;
+            background: #1E1E2F;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .check.ativo {
+            background: #9D4EDD;
+            color: white;
+        }
+
+        .barra {
+            width: 100%;
+            height: 9px;
+            background: #1E1E2F;
+            border-radius: 999px;
+            appearance: none;
+            margin: 10px 0 18px;
+        }
+
+        .barra::-webkit-slider-thumb {
+            appearance: none;
+            width: 21px;
+            height: 21px;
+            border-radius: 50%;
+            background: #0094FF;
+            box-shadow: 0 0 12px #0094FF80;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Elementos decorativos -->
+    <div class="forma f1"></div>
+    <div class="forma f2"></div>
+    <div class="forma f3"></div>
+    <div class="forma f4"></div>
+    <div class="ponto p1"></div>
+    <div class="ponto p2"></div>
+    <div class="ponto p3"></div>
+    <div class="ponto p4"></div>
+    <div class="ponto p5"></div>
+
+    <!-- Tela Inicial -->
+    <div id="telaInicial">
+        <div class="logo"></div>
+        <h1 class="nome">Plxit0.1</h1>
+        <div class="botaoAlternar" onclick="alternarSistema()">
+            <div id="btnAtivar" class="opcao ativa">Ativar</div>
+            <div id="btnDesativar" class="opcao inativa">Desativar</div>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante -->
+    <button id="botaoFlutuante">
+        <i class="fa-solid fa-bolt"></i>
+    </button>
+
+    <!-- Painel de Controles -->
+    <div id="painel">
+        <div class="cabecalhoPainel">Plxit0.1 ⚡</div>
+
+        <div class="abas">
+            <div class="aba ativa" onclick="mudarAba('aim')">AIM</div>
+            <div class="aba" onclick="mudarAba('esp')">ESP</div>
+            <div class="aba" onclick="mudarAba('misc')">MISC</div>
+        </div>
+
+        <div class="conteudo">
+            <div id="abaAim">
+                <div class="linha"><span>Aimbot</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>No Recoil</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>Aim Lock</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>Aim FOV</span><span id="valorFov">85</span></div>
+                <input type="range" min="10" max="100" value="85" class="barra" oninput="document.getElementById('valorFov').textContent = this.value">
+            </div>
+
+            <div id="abaEsp" class="hidden">
+                <div class="linha"><span>ESP</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Linha</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Caixa</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+                <div class="linha"><span>ESP Vida</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+            </div>
+
+            <div id="abaMisc" class="hidden">
+                <div class="linha"><span>Velocidade</span><span id="valorVel">90</span></div>
+                <input type="range" min="20" max="100" value="90" class="barra" oninput="document.getElementById('valorVel').textContent = this.value">
+                <div class="linha"><span>Pulo Alto</span><div class="check" onclick="marcar(this)"></div></div>
+                <div class="linha"><span>Modo Fantasma</span><div class="check ativo" onclick="marcar(this)">✓</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sistemaAtivo = false;
+        const telaInicial = document.getElementById('telaInicial');
+        const botaoFlutuante = document.getElementById('botaoFlutuante');
+        const painel = document.getElementById('painel');
+        const btnAtivar = document.getElementById('btnAtivar');
+        const btnDesativar = document.getElementById('btnDesativar');
+
+        // Alternar entre Ativar / Desativar
+        function alternarSistema() {
+            sistemaAtivo = !sistemaAtivo;
+            if (sistemaAtivo) {
+                btnAtivar.classList.add('ativa');
+                btnDesativar.classList.remove('ativa');
+                telaInicial.style.display = 'none';
+                botaoFlutuante.style.display = 'flex';
+                painel.style.display = 'block';
+            } else {
+                btnAtivar.classList.remove('ativa');
+                btnDesativar.classList.add('ativa');
+                telaInicial.style.display = 'flex';
+                botaoFlutuante.style.display = 'none';
+                painel.style.display = 'none';
+            }
+        }
+
+        // Abrir/fechar painel pelo botão flutuante
+        botaoFlutuante.addEventListener('click', () => {
+            painel.style.display = painel.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Mudar abas
+        function mudarAba(nome) {
+            document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+            event.target.classList.add('ativa');
+            document.querySelectorAll('.conteudo > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById('aba' + nome.charAt(0).toUpperCase() + nome.slice(1)).classList.remove('hidden');
+        }
+
+        // Marcar/desmarcar opções
+        function marcar(el) {
+            el.classList.toggle('ativo');
+            el.textContent = el.classList.contains('ativo') ? '✓' : '';
+        }
+
+        // Arrastar botão flutuante
+        let arrastarBotao = false, bx, by;
+        botaoFlutuante.addEventListener('mousedown', e => {
+            arrastarBotao = true;
+            bx = e.clientX - botaoFlutuante.offsetLeft;
+            by = e.clientY - botaoFlutuante.offsetTop;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!arrastarBotao) return;
+            botaoFlutuante.style.left = `${Math.max(0, Math.min(window.innerWidth - 54, e.clientX - bx))}px`;
+            botaoFlutuante.style.top = `${Math.max(0, Math.min(window.innerHeight - 54, e.clientY - by))}px`;
+        });
+        document.addEventListener('mouseup', () => arrastarBotao = false);
+
+        // Arrastar painel
+        let arrastarPainel = false, px, py;
+        painel.addEventListener('mousedown', e => {
+            if (e.target.closest('.aba') || e.target.closest('.check') || e.target.closest('input')) return;
+            arrastarPainel = true;
+            px = e.clientX - painel.offsetLeft;
+            py = e.clientY - painel.offsetTop;
+        });
+        document.addEventListener('mousemove', e => {
+            if (!arrastarPainel) return;
+            painel.style.left = `${Math.max(0, Math.min(window.innerWidth - 335, e.clientX - px))}px`;
+            painel.style.top = `${Math.max(0, Math.min(window.innerHeight - 80, e.clientY - py))}px`;
+        });
+        document.addEventListener('mouseup', () => arrastarPainel = false);
+    </script>
+
+</body>
+</html>
